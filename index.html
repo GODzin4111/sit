@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BVO - Brasil Vida Oficial | MTA Store</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    // URL do backend Railway - altere aqui se mudar o deploy
+    window.__BVO_API_URL__ = 'https://compras-production-130c.up.railway.app';
+  </script>
+</head>
+<body>
+
+  <!-- ============================================ -->
+  <!-- NAVEGAÇÃO -->
+  <!-- ============================================ -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="/" class="nav-brand">
+        <span class="brand-icon">🎮</span>
+        <span class="brand-text">BVO <small>Store</small></span>
+      </a>
+      <div class="nav-links">
+        <a href="#produtos" class="nav-link">Produtos</a>
+        <a href="#categorias" class="nav-link">Categorias</a>
+        <a href="#faq" class="nav-link">FAQ</a>
+        <div class="nav-actions">
+          <button class="btn btn-outline btn-sm" id="cartBtn" onclick="toggleCart()">
+            <i class="fas fa-shopping-cart"></i> <span id="cartCount">0</span>
+          </button>
+          <button class="btn btn-primary btn-sm" id="loginBtn" onclick="showLoginModal()">
+            <i class="fas fa-sign-in-alt"></i> Entrar
+          </button>
+          <div class="user-menu" id="userMenu" style="display:none">
+            <button class="btn btn-success btn-sm" onclick="toggleUserMenu()">
+              <i class="fas fa-user"></i> <span id="userName">Jogador</span>
+            </button>
+            <div class="user-dropdown" id="userDropdown" style="display:none">
+              <a href="#" onclick="showMyOrders()"><i class="fas fa-box"></i> Meus Pedidos</a>
+              <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Sair</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============================================ -->
+  <!-- HERO SECTION -->
+  <!-- ============================================ -->
+  <section class="hero" id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <h1 class="hero-title">🎮 BVO Store</h1>
+      <p class="hero-subtitle">Brasil Vida Oficial - MTA:SA</p>
+      <p class="hero-desc">Adquira VIP, veículos, skins, casas e muito mais para sua experiência no servidor!</p>
+      <div class="hero-actions">
+        <a href="#produtos" class="btn btn-primary btn-lg"><i class="fas fa-store"></i> Ver Produtos</a>
+        <a href="https://discord.gg/bmvucS3Gvd" target="_blank" class="btn btn-discord btn-lg"><i class="fab fa-discord"></i> Discord</a>
+      </div>
+      <div class="hero-features">
+        <div class="feature"><i class="fas fa-bolt"></i> Entrega Instantânea</div>
+        <div class="feature"><i class="fas fa-shield-alt"></i> Pagamento Seguro</div>
+        <div class="feature"><i class="fas fa-headset"></i> Suporte 24/7</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- ALERTA DE BAN -->
+  <!-- ============================================ -->
+  <div class="ban-alert" id="banAlert" style="display:none">
+    <div class="ban-alert-content">
+      <i class="fas fa-exclamation-triangle"></i>
+      <span id="banAlertText">Sua conta está banida. Algumas compras podem estar indisponíveis.</span>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- CATEGORIAS -->
+  <!-- ============================================ -->
+  <section class="categories" id="categorias">
+    <div class="container">
+      <h2 class="section-title"><i class="fas fa-th-large"></i> Categorias</h2>
+      <div class="category-grid" id="categoryGrid">
+        <!-- Preenchido via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- FILTROS -->
+  <!-- ============================================ -->
+  <section class="filters" id="filters">
+    <div class="container">
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all" onclick="filterProducts('all')">
+          <i class="fas fa-th"></i> Todos
+        </button>
+        <button class="filter-btn" data-filter="vip" onclick="filterProducts('vip')">
+          <i class="fas fa-crown"></i> VIP
+        </button>
+        <button class="filter-btn" data-filter="vehicle" onclick="filterProducts('vehicle')">
+          <i class="fas fa-car"></i> Carros
+        </button>
+        <button class="filter-btn" data-filter="house" onclick="filterProducts('house')">
+          <i class="fas fa-home"></i> Casas
+        </button>
+        <button class="filter-btn" data-filter="skin" onclick="filterProducts('skin')">
+          <i class="fas fa-user"></i> Skins
+        </button>
+        <button class="filter-btn" data-filter="money" onclick="filterProducts('money')">
+          <i class="fas fa-money-bill"></i> Dinheiro
+        </button>
+        <button class="filter-btn" data-filter="weapons" onclick="filterProducts('weapons')">
+          <i class="fas fa-gun"></i> Armas
+        </button>
+        <button class="filter-btn" data-filter="unban" onclick="filterProducts('unban')">
+          <i class="fas fa-unlock"></i> Unban
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- PRODUTOS -->
+  <!-- ============================================ -->
+  <section class="products" id="produtos">
+    <div class="container">
+      <!-- Banners contextuais -->
+      <div class="info-banner vip-banner" id="vipBanner" style="display:none">
+        <i class="fas fa-info-circle"></i>
+        <span>VIP Permanente: negocie com a administração para personalizar os benefícios!</span>
+      </div>
+      <div class="info-banner unban-banner" id="unbanBanner" style="display:none">
+        <i class="fas fa-exclamation-circle"></i>
+        <span>Bans irredutíveis (gripe nos vendedores, racismo, homofobia, hack/anti-cheat) NÃO podem ser desbanidos pela store.</span>
+      </div>
+      <div class="info-banner private-banner" id="privateBanner" style="display:none">
+        <i class="fas fa-lock"></i>
+        <span>Produtos Privados Permanentes: taxa adicional de R$20 para garantir o item para sempre!</span>
+      </div>
+
+      <div class="products-grid" id="productsGrid">
+        <!-- Preenchido via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- FAQ -->
+  <!-- ============================================ -->
+  <section class="faq" id="faq">
+    <div class="container">
+      <h2 class="section-title"><i class="fas fa-question-circle"></i> Perguntas Frequentes</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            <span>Como recebo meu produto após a compra?</span>
+            <i class="fas fa-chevron-down"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Após a confirmação do pagamento, o produto é entregue automaticamente no servidor. Se você estiver online, receberá imediatamente. Se estiver offline, receberá ao fazer login.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            <span>Quais métodos de pagamento são aceitos?</span>
+            <i class="fas fa-chevron-down"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Aceitamos PIX e Mercado Pago (cartão de crédito, boleto, saldo). O pagamento via PIX é processado em segundos!</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            <span>O que é VIP Permanente?</span>
+            <i class="fas fa-chevron-down"></i>
+          </button>
+          <div class="faq-answer">
+            <p>VIP Permanente garante todos os benefícios do nível VIP escolhido para sempre, sem necessidade de renovação mensal.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            <span>Posso comprar Unban para qualquer tipo de ban?</span>
+            <i class="fas fa-chevron-down"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Bans temporários (horas/dias) e bans permanentes podem ser removidos pela store. Bans irredutíveis (golpe nos vendedores, racismo, homofobia, xingamentos absurdos, hack/anti-cheat) NÃO podem ser removidos.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            <span>O que são produtos privados?</span>
+            <i class="fas fa-chevron-down"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Produtos privados (Skins, Carros, Casas) são itens exclusivos que só você pode usar. A versão permanente garante o item para sempre, com taxa adicional de R$20.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- CARRINHO LATERAL -->
+  <!-- ============================================ -->
+  <div class="cart-panel" id="cartPanel" style="display:none">
+    <div class="cart-header">
+      <h3><i class="fas fa-shopping-cart"></i> Carrinho</h3>
+      <button class="cart-close" onclick="toggleCart()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="cart-body" id="cartBody">
+      <div class="cart-empty" id="cartEmpty">
+        <i class="fas fa-shopping-basket"></i>
+        <p>Seu carrinho está vazio</p>
+      </div>
+      <div class="cart-items" id="cartItems"></div>
+    </div>
+    <div class="cart-footer" id="cartFooter" style="display:none">
+      <div class="cart-total">
+        <span>Total:</span>
+        <span class="cart-total-value" id="cartTotal">R$ 0,00</span>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="showCheckoutModal()">
+        <i class="fas fa-credit-card"></i> Finalizar Compra
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- MODAL DE LOGIN -->
+  <!-- ============================================ -->
+  <div class="modal-overlay" id="loginModal" style="display:none">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3><i class="fas fa-sign-in-alt"></i> Entrar na Store</h3>
+        <button class="modal-close" onclick="hideLoginModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-info">Use seu ID e nome do servidor MTA para entrar.</p>
+        <div class="form-group">
+          <label>Seu ID no Servidor</label>
+          <input type="number" id="loginMtaId" placeholder="Ex: 1" min="1">
+        </div>
+        <div class="form-group">
+          <label>Seu Nome no Servidor</label>
+          <input type="text" id="loginUsername" placeholder="Ex: Joao_Silva">
+        </div>
+        <button class="btn btn-primary btn-block" onclick="doLogin()">
+          <i class="fas fa-sign-in-alt"></i> Entrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- MODAL DE CHECKOUT -->
+  <!-- ============================================ -->
+  <div class="modal-overlay" id="checkoutModal" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h3><i class="fas fa-credit-card"></i> Finalizar Compra</h3>
+        <button class="modal-close" onclick="hideCheckoutModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="checkout-summary">
+          <h4>Resumo do Pedido</h4>
+          <div id="checkoutItems"></div>
+          <div class="checkout-total">
+            <span>Total:</span>
+            <span id="checkoutTotal">R$ 0,00</span>
+          </div>
+        </div>
+        <div class="payment-methods">
+          <h4>Método de Pagamento</h4>
+          <div class="payment-options">
+            <label class="payment-option selected">
+              <input type="radio" name="paymentMethod" value="pix" checked>
+              <div class="payment-option-content">
+                <i class="fas fa-qrcode"></i>
+                <span>PIX</span>
+                <small>Instantâneo</small>
+              </div>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="paymentMethod" value="mercadopago">
+              <div class="payment-option-content">
+                <i class="fas fa-credit-card"></i>
+                <span>Mercado Pago</span>
+                <small>Cartão / Boleto</small>
+              </div>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="paymentMethod" value="paypal">
+              <div class="payment-option-content">
+                <i class="fab fa-paypal"></i>
+                <span>PayPal</span>
+                <small>Em breve</small>
+              </div>
+            </label>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block btn-lg" onclick="processCheckout()">
+          <i class="fas fa-lock"></i> Pagar Agora
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- MODAL DE SUCESSO -->
+  <!-- ============================================ -->
+  <div class="modal-overlay" id="successModal" style="display:none">
+    <div class="modal modal-sm">
+      <div class="modal-body text-center">
+        <div class="success-icon">✅</div>
+        <h3>Pedido Criado com Sucesso!</h3>
+        <p>Seu código do pedido:</p>
+        <div class="order-code-display" id="orderCodeDisplay">ORD-XXXXXXXX</div>
+        <p class="success-info" id="successInfo">Aguarde a confirmação do pagamento. Você receberá seus itens automaticamente!</p>
+        <div id="paymentQR" style="display:none">
+          <p>Escaneie o QR Code para pagar via PIX:</p>
+          <img id="qrCodeImg" src="" alt="QR Code PIX" class="qr-code-img">
+          <p class="pix-code" id="pixCode">Copie o código PIX:</p>
+          <button class="btn btn-outline btn-sm" onclick="copyPixCode()"><i class="fas fa-copy"></i> Copiar Código PIX</button>
+        </div>
+        <div id="paymentLink" style="display:none">
+          <p>Abra o link de pagamento no Mercado Pago:</p>
+          <a id="mpLink" href="#" target="_blank" class="btn btn-primary btn-block"><i class="fas fa-external-link-alt"></i> Abrir Mercado Pago</a>
+        </div>
+        <button class="btn btn-outline btn-block" onclick="hideSuccessModal()" style="margin-top:12px">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- MODAL DE PEDIDOS -->
+  <!-- ============================================ -->
+  <div class="modal-overlay" id="ordersModal" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h3><i class="fas fa-box"></i> Meus Pedidos</h3>
+        <button class="modal-close" onclick="hideOrdersModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div id="ordersList" class="orders-list">
+          <p class="text-center">Carregando...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- FOOTER -->
+  <!-- ============================================ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>🎮 BVO Store</h4>
+          <p>Brasil Vida Oficial - MTA:SA Store</p>
+        </div>
+        <div class="footer-col">
+          <h4>Links</h4>
+          <a href="#produtos">Produtos</a>
+          <a href="https://discord.gg/bmvucS3Gvd" target="_blank">Discord</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <div class="footer-col">
+          <h4>Suporte</h4>
+          <a href="https://discord.gg/bmvucS3Gvd" target="_blank">Abrir Ticket</a>
+          <a href="#faq">Perguntas Frequentes</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2025 Brasil Vida Oficial. Todos os direitos reservados.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
